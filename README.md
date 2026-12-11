@@ -228,6 +228,16 @@ Measured directly from `python main.py --fresh` using `sentence-transformers/all
 
 _Frontend UI accessibility (system-aware color scheme override, keyboard-navigable tabs, and container-responsive tables) follows **Modern Web Guidance** patterns._
 
+## Terminal Screenshots & Submission Deliverables
+- Sequential macOS Terminal screenshots covering Steps 0–8 are saved in `submission/screenshots/`:
+  - `01_step0_step1_ocr.png`
+  - `02_step2_cleaning.png`
+  - `03_step3_to_step6_retrieval.png`
+  - `04_step7_answers_refusals.png`
+  - `05_step8_eval_naive.png`
+  - `06_step8_eval_hybrid_summary.png`
+- Compiled A4 submission reports (`submission/Terminal_Output_Report.pdf` and `submission/Terminal_Output_Report.docx`) include the cover page, architecture overview, sequential terminal screenshots, evaluation table, and GitHub link (`https://github.com/samar555-dev/CampusGPT`).
+
 ---
 
 ## Known Limitations
