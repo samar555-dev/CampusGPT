@@ -1,0 +1,184 @@
+========== STEP 0: RUN INFO ==========
+Student / Team Name: <STUDENT_NAME>
+Roll Number: <ROLL_NUMBER>
+Project Name: CampusGPT — Intelligent Student Handbook Assistant
+Input Document: student_handbook_scanned.pdf
+Python Version: 3.12.14
+Libraries: pymupdf=2.2, pytesseract=0.3.13, Pillow=13.0.0, sentence-transformers=6.3.0, chromadb=1.5.9, rank-bm25=0.2.2, fastapi=0.167.0
+OCR Engine: Tesseract OCR 5.5.5
+LLM Provider & Model: ollama / qwen2.5:3b
+Run Start Time: 2026-12-11 15:49:22
+
+========== STEP 1: LOAD & EXTRACT (IMAGE TO TEXT) ==========
+File: student_handbook_scanned.pdf
+Pages loaded: 12
+Page | Text layer chars | Images | OCR chars | Method
+   1 |                0 |      1 |      2126 | Tesseract OCR
+   2 |                0 |      1 |      2004 | Tesseract OCR
+   3 |                0 |      1 |      1832 | Tesseract OCR
+   4 |                0 |      1 |      2115 | Tesseract OCR
+   5 |                0 |      1 |      1910 | Tesseract OCR
+   6 |                0 |      1 |      2016 | Tesseract OCR
+   7 |                0 |      1 |      1669 | Tesseract OCR
+   8 |                0 |      1 |      1853 | Tesseract OCR
+   9 |                0 |      1 |      1555 | Tesseract OCR
+  10 |                0 |      1 |      1771 | Tesseract OCR
+  11 |                0 |      1 |      1718 | Tesseract OCR
+  12 |                0 |      1 |      1941 | Tesseract OCR
+Total characters: 22510
+
+========== STEP 2: CLEAN ==========
+Characters before cleaning: 22510
+Characters after cleaning: 19285
+Method | Count
+Whitespace Removal | 3155
+Header and Footer Removal | 24
+Page Number Removal | 12
+Duplicate Text Removal | 6
+Text Normalization | 41
+--- Sample BEFORE (page 1, first 300 characters) ---
+Greenfield Institute of Technology | Student Handbook 2026-2027
+
+GREENFIELD INSTITUTE OF TECHNOLOGY
+
+Official Student Handbook (2026-2027) — Synthetic Academic Edition
+
+1. University Overview
+
+Institution Introduction and Academic Notice
+
+Greenfield Institute of Technology (GIT) is a fictional highe
+--- Sample AFTER (page 1, first 300 characters) ---
+GREENFIELD INSTITUTE OF TECHNOLOGY
+
+Official Student Handbook (2026-2027) - Synthetic Academic Edition
+
+1. University Overview
+
+Institution Introduction and Academic Notice
+
+Greenfield Institute of Technology (GIT) is a fictional higher education institution established in 2011 for academic demonstr
+
+========== STEP 3: CHUNK (SEMANTIC) ==========
+Method: Semantic Chunking
+Parameters: similarity_threshold=0.3, min_chars=120, max_chars=700, cross_page=False
+Number of chunks: 55
+Chunk length (characters):
+min 128 | avg 348.1 | max 674
+--- Sample chunk 1 ---
+id: p01_c01
+metadata: page 1, source=student_handbook_scanned.pdf
+GREENFIELD INSTITUTE OF TECHNOLOGY Official Student Handbook (2026-2027) - Synthetic Academic Edition 1. University Overview Institution Introduction and Academic Notice
+--- Sample chunk 2 ---
+id: p01_c02
+metadata: page 1, source=student_handbook_scanned.pdf
+Greenfield Institute of Technology (GIT) is a fictional higher education institution established in 2011 for academic demonstration purposes.
+
+========== STEP 4: EMBED ==========
+Model: sentence-transformers/all-MiniLM-L6-v2 (SBERT)
+Embedding dimension: 384
+Vectors created: 55
+Time taken: 0.104 s
+
+========== STEP 5: VECTOR STORE ==========
+Store: ChromaDB
+Collection / index name: student_handbook
+Vectors stored: 55
+Distance metric: cosine
+
+========== STEP 6: RETRIEVE (HYBRID SEARCH) ==========
+Question: I am going home for a week. Can I receive a refund for unused meals?
+Rank | Chunk id | Page | Dense rank | BM25 rank | RRF score
+   1 |  p07_c02 |    7 |          2 |         1 | 0.032522
+   2 |  p07_c01 |    7 |          5 |         4 | 0.031010
+   3 |  p07_c04 |    7 |          4 |         6 | 0.030777
+
+========== STEP 7: ANSWERS ==========
+Q1: What time do the hostel gates close on Saturdays?
+A1: The hostel gates close at 11:30 PM on Saturdays [Page 6].
+Sources: p06_c01 (Page 6), p01_c05 (Page 1), p06_c02 (Page 6)
+Refused: NO
+Relevance score: 0.8290
+Threshold: 0.30
+----------
+Q2: I am going home for a week. Can I receive a refund for unused meals?
+A2: Yes, you can receive a refund for unused meals. You must submit an application for the mess rebate on the Mess Portal at least 48 hours before the start of your absence. The rebate is calculated at Rs. 140 per day, up to a maximum of 30 rebate days per semester [Page 7].
+Sources: p07_c02 (Page 7), p07_c01 (Page 7), p07_c04 (Page 7)
+Refused: NO
+Relevance score: 0.4624
+Threshold: 0.30
+----------
+Q3 (out of scope): What is the university's placement record and highest salary package?
+A3: I couldn't find this in the document.
+Sources: None cited (checked: p01_c04, p01_c01, p08_c02)
+Refused: YES
+Relevance score: 0.4193
+Threshold: 0.30
+
+========== STEP 8: EVALUATION (K = 3) ==========
+Pipeline: Naive RAG
+ID | Hit@3 | RR | Correctness | Faithfulness | Refused
+Q01 |     1 | 1.00 |        1.00 |         1.00 | NO
+Q02 |     1 | 1.00 |        1.00 |         1.00 | NO
+Q03 |     1 | 1.00 |        0.50 |         1.00 | NO
+Q04 |     1 | 1.00 |        1.00 |         1.00 | NO
+Q05 |     1 | 1.00 |        0.50 |         1.00 | NO
+Q06 |     1 | 1.00 |        1.00 |         1.00 | NO
+Q07 |     1 | 1.00 |        0.50 |         1.00 | NO
+Q08 |     1 | 1.00 |        1.00 |         1.00 | NO
+Q09 |     1 | 1.00 |        1.00 |         1.00 | NO
+Q10 |     1 | 1.00 |        0.50 |         1.00 | NO
+Q11 |     1 | 1.00 |        1.00 |         1.00 | NO
+Q12 |     1 | 1.00 |        0.50 |         1.00 | NO
+Q13 |     1 | 0.50 |        1.00 |         1.00 | NO
+Q14 |     1 | 1.00 |        0.50 |         1.00 | NO
+Q15 |     1 | 1.00 |        1.00 |         1.00 | NO
+Q16 |     1 | 1.00 |        0.50 |         1.00 | NO
+Q17 |     1 | 0.50 |        1.00 |         1.00 | NO
+Q18 |     1 | 0.50 |        1.00 |         1.00 | NO
+Q19 |     1 | 0.50 |        0.50 |         1.00 | NO
+Q20 |     1 | 1.00 |        0.00 |         1.00 | NO
+Q21 |   N/A |  N/A |         N/A |          N/A | YES
+Q22 |   N/A |  N/A |         N/A |          N/A | YES
+Q23 |   N/A |  N/A |         N/A |          N/A | YES
+Q24 |   N/A |  N/A |         N/A |          N/A | YES
+
+Pipeline: Required (Hybrid)
+ID | Hit@3 | RR | Correctness | Faithfulness | Refused
+Q01 |     1 | 1.00 |        1.00 |         1.00 | NO
+Q02 |     1 | 1.00 |        1.00 |         1.00 | NO
+Q03 |     1 | 1.00 |        0.50 |         1.00 | NO
+Q04 |     1 | 1.00 |        1.00 |         1.00 | NO
+Q05 |     1 | 1.00 |        1.00 |         1.00 | NO
+Q06 |     1 | 1.00 |        1.00 |         1.00 | NO
+Q07 |     1 | 1.00 |        1.00 |         1.00 | NO
+Q08 |     1 | 1.00 |        0.50 |         0.50 | NO
+Q09 |     1 | 1.00 |        1.00 |         1.00 | NO
+Q10 |     1 | 1.00 |        0.50 |         1.00 | NO
+Q11 |     1 | 1.00 |        1.00 |         1.00 | NO
+Q12 |     1 | 1.00 |        1.00 |         1.00 | NO
+Q13 |     1 | 1.00 |        1.00 |         1.00 | NO
+Q14 |     1 | 1.00 |        0.50 |         1.00 | NO
+Q15 |     1 | 1.00 |        1.00 |         1.00 | NO
+Q16 |     1 | 1.00 |        0.50 |         1.00 | NO
+Q17 |     1 | 0.50 |        1.00 |         1.00 | NO
+Q18 |     1 | 0.50 |        1.00 |         1.00 | NO
+Q19 |     1 | 0.50 |        0.50 |         1.00 | NO
+Q20 |     1 | 1.00 |        0.00 |         1.00 | NO
+Q21 |   N/A |  N/A |         N/A |          N/A | YES
+Q22 |   N/A |  N/A |         N/A |          N/A | YES
+Q23 |   N/A |  N/A |         N/A |          N/A | YES
+Q24 |   N/A |  N/A |         N/A |          N/A | YES
+
+---------- SUMMARY ----------
+Pipeline | Hit@3 | MRR | Correctness | Faithfulness | Refusal rate
+Naive RAG | 1.0000 | 0.9000 | 0.7500 | 1.0000 | 1.0000
+Required (Hybrid) | 1.0000 | 0.9250 | 0.8000 | 0.9750 | 1.0000
+Wrongly refused in-scope questions:
+Naive: 0 / 20 (0.0%)
+Required: 0 / 20 (0.0%)
+Average time per question:
+Naive: 2.763s (retrieval 0.0653s, generation 2.698s)
+Required: 2.736s (retrieval 0.0807s, generation 2.656s)
+Saved per-question results to results.csv
+========== RUN COMPLETE: 315.44 s ==========
